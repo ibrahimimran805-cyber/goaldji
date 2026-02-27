@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GoalDji{% endblock %} - Terrains de Football à Djibouti</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#006233">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="GoalDji">
+    <style>
+        :root {
+            --primary: #006233;
+            --primary-dark: #004d28;
+            --accent: #C8A951;
+            --accent-light: #f0d88a;
+            --light-bg: #f8fdf9;
+            --card-shadow: 0 8px 32px rgba(0,98,51,0.12);
+        }
+        * { font-family: 'Poppins', sans-serif; }
+        body { background: var(--light-bg); }
+        .navbar-brand { font-weight: 800; font-size: 1.6rem; letter-spacing: -0.5px; }
+        .navbar-brand span { color: var(--accent); }
+        .navbar { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%) !important;
+                  box-shadow: 0 2px 20px rgba(0,0,0,0.2); }
+        .navbar .nav-link { color: rgba(255,255,255,0.85) !important; font-weight: 500; transition: 0.2s; }
+        .navbar .nav-link:hover { color: var(--accent) !important; }
+        .navbar .nav-link.active { color: var(--accent) !important; }
+        .badge-role { background: var(--accent); color: #1a1a1a; font-size: 0.65rem;
+                      font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+        .btn-primary { background: var(--primary); border-color: var(--primary); font-weight: 600; }
+        .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+        .btn-accent { background: var(--accent); border-color: var(--accent); color: #1a1a1a; font-weight: 700; }
+        .btn-accent:hover { background: #b8942f; border-color: #b8942f; color: #fff; }
+        .card { border: none; border-radius: 16px; box-shadow: var(--card-shadow); transition: 0.3s; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,98,51,0.18); }
+        .alert { border: none; border-radius: 12px; font-weight: 500; }
+        footer { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; }
+        footer a { color: var(--accent-light); text-decoration: none; }
+        .badge-dmoney { background: #1a4fb5; }
+        .badge-waafi { background: #c0392b; }
+        .badge-cac { background: #7d3c98; }
+        .stat-card { border-radius: 20px; padding: 1.5rem; color: #fff; }
+        .stat-icon { font-size: 2.5rem; opacity: 0.8; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+    </style>
+    {% block extra_css %}{% endblock %}
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/static/service-worker.js')
+                .then(function() {
+                    console.log('Service Worker enregistré !');
+                });
+        }
+    </script>
+</head>
+<body>
+
+{% if session.user_id %}
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('home') if session.role != 'admin' else url_for('admin_dashboard') }}">
+            ⚽ Goal<span>Dji</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav me-auto">
+                {% if session.role == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">
+                            <i class="fas fa-tachometer-alt me-1"></i> Tableau de bord
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">
+                            <i class="fas fa-home me-1"></i> Accueil
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'my_bookings' %}active{% endif %}" href="{{ url_for('my_bookings') }}">
+                            <i class="fas fa-calendar-check me-1"></i> Mes Réservations
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item me-3">
+                    <span class="text-white-50">
+                        <i class="fas fa-user-circle me-1"></i>
+                        {{ session.prenom }} {{ session.nom }}
+                        <span class="badge-role ms-2">{{ 'ADMIN' if session.role == 'admin' else 'USER' }}</span>
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-sm btn-outline-warning" href="{{ url_for('logout') }}">
+                        <i class="fas fa-sign-out-alt me-1"></i> Déconnexion
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endif %}
+
+<div class="container my-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</div>
+
+{% if session.user_id %}
+<footer class="py-4 mt-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <h5 class="mb-1">⚽ GoalDji</h5>
+                <small class="text-white-50">La plateforme de réservation #1 à Djibouti</small>
+            </div>
+            <div class="col-md-4 text-center">
+                <small class="text-white-50">
+                    <i class="fas fa-map-marker-alt me-1"></i> Djibouti-Ville, Djibouti
+                </small>
+            </div>
+            <div class="col-md-4 text-end">
+                <small class="text-white-50">Paiements acceptés :
+                    <strong class="text-warning">Dmoney · Waafi · CAC</strong>
+                </small>
+            </div>
+        </div>
+    </div>
+</footer>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

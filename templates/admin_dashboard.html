@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-header { background: linear-gradient(135deg, #004d28, #1a7a45); border-radius: 20px; padding: 2rem; color: #fff; margin-bottom: 2rem; }
+    .admin-header h2 { font-weight: 800; margin: 0; }
+    .stat-card { border-radius: 20px; padding: 1.5rem; color: #fff; border: none; position: relative; overflow: hidden; }
+    .stat-card::after { content: ''; position: absolute; right: -20px; bottom: -20px; width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.1); }
+    .stat-icon { font-size: 2.2rem; opacity: 0.9; margin-bottom: 0.5rem; }
+    .stat-num { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+    .stat-label { font-size: 0.82rem; opacity: 0.85; margin-top: 0.3rem; }
+    .bg-stat-1 { background: linear-gradient(135deg, #1565c0, #1976d2); }
+    .bg-stat-2 { background: linear-gradient(135deg, #006233, #1a7a45); }
+    .bg-stat-3 { background: linear-gradient(135deg, #e65100, #ef6c00); }
+    .bg-stat-4 { background: linear-gradient(135deg, #6a1b9a, #8e24aa); }
+    .section-card { border: none; border-radius: 20px; box-shadow: 0 4px 24px rgba(0,98,51,0.1); margin-bottom: 2rem; }
+    .section-card .card-header {
+        background: linear-gradient(135deg, #004d28, #006233); color: #fff;
+        border-radius: 20px 20px 0 0; padding: 1rem 1.5rem; font-weight: 700;
+    }
+    .section-card .card-body { padding: 0; }
+    table { margin: 0; }
+    thead th { background: #f8fdf9; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: #555; border-bottom: 2px solid #e8f5e9; padding: 0.75rem 1rem; }
+    tbody td { font-size: 0.85rem; padding: 0.75rem 1rem; vertical-align: middle; }
+    tbody tr:hover { background: #f8fdf9; }
+    .status-badge { border-radius: 20px; font-size: 0.72rem; font-weight: 700; padding: 4px 12px; }
+    .badge-confirmee { background: #e8f5e9; color: #2e7d32; }
+    .badge-annulee { background: #fce4ec; color: #c62828; }
+    .field-status-on { background: #e8f5e9; color: #2e7d32; border-radius: 20px; font-size: 0.72rem; font-weight: 700; padding: 4px 12px; }
+    .field-status-off { background: #fce4ec; color: #c62828; border-radius: 20px; font-size: 0.72rem; font-weight: 700; padding: 4px 12px; }
+    .pay-badge { border-radius: 20px; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; color: #fff; }
+    .nav-tabs .nav-link { font-weight: 600; color: #006233; border-radius: 12px 12px 0 0; }
+    .nav-tabs .nav-link.active { background: #006233; color: #fff; border-color: #006233; }
+    .modal-content { border-radius: 20px; border: none; }
+    .modal-header { background: linear-gradient(135deg, #004d28, #006233); color: #fff; border-radius: 20px 20px 0 0; }
+    .modal-header .btn-close { filter: invert(1); }
+    .form-control, .form-select, .form-check-input { border: 2px solid #e8e8e8; border-radius: 10px; }
+    .form-control:focus, .form-select:focus { border-color: #006233; box-shadow: 0 0 0 3px rgba(0,98,51,0.12); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2><i class="fas fa-tachometer-alt me-2"></i>Tableau de Bord Administrateur</h2>
+            <p class="mb-0 mt-1" style="opacity:0.8;">GoalDji — Gestion des terrains de football à Djibouti</p>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-warning fw-bold" data-bs-toggle="modal" data-bs-target="#addFieldModal">
+                <i class="fas fa-plus me-1"></i> Ajouter un terrain
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card bg-stat-1">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-num">{{ stats.total_users }}</div>
+            <div class="stat-label">Utilisateurs inscrits</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card bg-stat-2">
+            <div class="stat-icon"><i class="fas fa-futbol"></i></div>
+            <div class="stat-num">{{ stats.total_fields }}</div>
+            <div class="stat-label">Terrains enregistrés</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card bg-stat-3">
+            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-num">{{ stats.total_bookings }}</div>
+            <div class="stat-label">Réservations actives</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card bg-stat-4">
+            <div class="stat-icon"><i class="fas fa-coins"></i></div>
+            <div class="stat-num" style="font-size:1.5rem;">{{ "{:,.0f}".format(stats.total_revenue) }}</div>
+            <div class="stat-label">Revenus totaux (DJF)</div>
+        </div>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mb-0" id="adminTabs">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-bookings">
+        <i class="fas fa-list me-1"></i> Réservations</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-fields">
+        <i class="fas fa-futbol me-1"></i> Terrains</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-users">
+        <i class="fas fa-users me-1"></i> Utilisateurs</a></li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="tab-bookings">
+        <div class="card section-card" style="border-radius:0 0 20px 20px;">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>#</th><th>Client</th><th>Terrain</th><th>Date</th>
+                                <th>Horaire</th><th>Montant</th><th>Paiement</th><th>Statut</th><th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in recent_bookings %}
+                            <tr>
+                                <td><strong>#{{ b.id }}</strong></td>
+                                <td>
+                                    <div style="font-weight:600;">{{ b.nom }} {{ b.prenom }}</div>
+                                    <small class="text-muted">{{ b.email }}</small>
+                                </td>
+                                <td>{{ b.terrain_nom }}</td>
+                                <td>{{ b.date_reservation }}</td>
+                                <td>{{ b.heure_debut }} - {{ b.heure_fin }}</td>
+                                <td><strong>{{ "{:,.0f}".format(b.montant_total) }} DJF</strong></td>
+                                <td>
+                                    {% if b.methode_paiement %}
+                                    <span class="pay-badge" style="background: {% if b.methode_paiement == 'Dmoney' %}#1a4fb5{% elif b.methode_paiement == 'Waafi' %}#c0392b{% else %}#7d3c98{% endif %}">
+                                        {{ b.methode_paiement }}
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="status-badge badge-{{ b.statut }}">
+                                    {{ '✅ Confirmée' if b.statut == 'confirmee' else '❌ Annulée' }}</span>
+                                </td>
+                                <td>
+                                    {% if b.statut == 'confirmee' %}
+                                    <form method="POST" action="{{ url_for('admin_cancel_booking', booking_id=b.id) }}"
+                                          onsubmit="return confirm('Annuler cette réservation ?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="9" class="text-center text-muted py-4">Aucune réservation.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-fields">
+        <div class="card section-card" style="border-radius:0 0 20px 20px;">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr><th>#</th><th>Nom</th><th>Quartier</th><th>Surface</th><th>Prix/h</th><th>Éclairage</th><th>Statut</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for f in fields %}
+                            <tr>
+                                <td><strong>#{{ f.id }}</strong></td>
+                                <td><strong>{{ f.nom }}</strong><br><small class="text-muted">{{ f.adresse }}</small></td>
+                                <td>{{ f.quartier }}</td>
+                                <td>{{ f.surface }}</td>
+                                <td><strong style="color:#006233;">{{ "{:,.0f}".format(f.prix_heure) }} DJF</strong></td>
+                                <td>{{ '💡 Oui' if f.eclairage else '🌑 Non' }}</td>
+                                <td>
+                                    <span class="{{ 'field-status-on' if f.disponible else 'field-status-off' }}">
+                                        {{ '🟢 Actif' if f.disponible else '🔴 Inactif' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('toggle_field', field_id=f.id) }}">
+                                        <button type="submit" class="btn btn-sm {{ 'btn-outline-danger' if f.disponible else 'btn-outline-success' }}">
+                                            {{ 'Désactiver' if f.disponible else 'Activer' }}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-users">
+        <div class="card section-card" style="border-radius:0 0 20px 20px;">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr><th>#</th><th>Nom</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>Inscrit le</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td>#{{ u.id }}</td>
+                                <td><strong>{{ u.nom }} {{ u.prenom }}</strong></td>
+                                <td>{{ u.email }}</td>
+                                <td>{{ u.telephone or '—' }}</td>
+                                <td><span class="badge bg-success">{{ u.role }}</span></td>
+                                <td><small>{{ u.date_inscription[:10] if u.date_inscription else '' }}</small></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-center text-muted py-4">Aucun utilisateur.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addFieldModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="fas fa-plus me-2"></i>Ajouter un nouveau terrain</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_field') }}">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Nom du terrain *</label>
+                            <input type="text" name="nom" class="form-control" required placeholder="Terrain des Champions">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Quartier *</label>
+                            <input type="text" name="quartier" class="form-control" required placeholder="Centre-ville">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Adresse *</label>
+                            <input type="text" name="adresse" class="form-control" required placeholder="Rue, Avenue...">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Description</label>
+                            <textarea name="description" class="form-control" rows="2" placeholder="Description du terrain..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Prix par heure (DJF) *</label>
+                            <input type="number" name="prix_heure" class="form-control" required min="500" step="500" placeholder="5000">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Type de surface</label>
+                            <select name="surface" class="form-select">
+                                <option>Gazon synthétique</option>
+                                <option>Gazon naturel</option>
+                                <option>Béton lissé</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mt-3">
+                                <input class="form-check-input" type="checkbox" name="eclairage" id="eclairage" checked>
+                                <label class="form-check-label fw-bold" for="eclairage">Éclairage nocturne</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mt-3">
+                                <input class="form-check-input" type="checkbox" name="vestiaires" id="vestiaires" checked>
+                                <label class="form-check-label fw-bold" for="vestiaires">Vestiaires</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success fw-bold px-4">
+                        <i class="fas fa-plus me-1"></i> Ajouter le terrain
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

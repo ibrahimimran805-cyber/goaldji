@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #004d28 0%, #006233 60%, #1a7a45 100%);
+        border-radius: 20px; padding: 3rem 2rem; color: #fff; margin-bottom: 2rem;
+        position: relative; overflow: hidden;
+    }
+    .hero-section::before {
+        content: '⚽'; position: absolute; right: -20px; top: -20px;
+        font-size: 12rem; opacity: 0.08;
+    }
+    .hero-section h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .hero-section p { font-size: 1rem; opacity: 0.85; margin: 0; }
+    .hero-stats { display: flex; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    .hero-stat { background: rgba(255,255,255,0.15); border-radius: 12px; padding: 0.75rem 1.2rem; }
+    .hero-stat .num { font-size: 1.5rem; font-weight: 800; color: #C8A951; }
+    .hero-stat .label { font-size: 0.75rem; opacity: 0.8; }
+    .section-title { font-size: 1.4rem; font-weight: 800; color: #004d28; margin-bottom: 1.5rem; }
+    .section-title span { color: #C8A951; }
+    .field-card {
+        border: none; border-radius: 20px; overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0,98,51,0.1); transition: 0.35s;
+        height: 100%;
+    }
+    .field-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,98,51,0.2); }
+    .field-card-img {
+        height: 180px; background: linear-gradient(135deg, #006233, #1a7a45);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 4rem; position: relative; overflow: hidden;
+    }
+    .field-card-img::after {
+        content: ''; position: absolute; inset: 0;
+        background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.3));
+    }
+    .field-card-img .field-emoji { z-index: 1; }
+    .field-badge {
+        position: absolute; top: 12px; right: 12px; z-index: 2;
+        background: #C8A951; color: #1a1a1a; font-weight: 800;
+        padding: 4px 10px; border-radius: 20px; font-size: 0.7rem;
+    }
+    .field-card-body { padding: 1.4rem; }
+    .field-name { font-size: 1.05rem; font-weight: 700; color: #004d28; margin-bottom: 0.3rem; }
+    .field-location { font-size: 0.8rem; color: #888; margin-bottom: 0.75rem; }
+    .field-desc { font-size: 0.82rem; color: #555; line-height: 1.5; margin-bottom: 1rem;
+                  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .field-features { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .feat-badge {
+        font-size: 0.68rem; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+        background: #e8f5e9; color: #006233; border: 1px solid #c8e6c9;
+    }
+    .price-section {
+        display: flex; align-items: center; justify-content: space-between;
+        border-top: 1px solid #f0f0f0; padding-top: 1rem; margin-top: auto;
+    }
+    .price-amount { font-size: 1.3rem; font-weight: 800; color: #006233; }
+    .price-unit { font-size: 0.72rem; color: #999; display: block; }
+    .btn-book {
+        background: linear-gradient(135deg, #006233, #1a7a45);
+        border: none; border-radius: 10px; color: #fff; font-weight: 700;
+        padding: 0.55rem 1.2rem; font-size: 0.85rem; transition: 0.2s;
+    }
+    .btn-book:hover { opacity: 0.9; transform: scale(1.03); color: #fff; }
+    .filter-bar {
+        background: #fff; border-radius: 16px; padding: 1rem 1.5rem;
+        box-shadow: 0 4px 16px rgba(0,98,51,0.08); margin-bottom: 1.5rem;
+        display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .filter-bar label { font-weight: 600; font-size: 0.85rem; color: #444; white-space: nowrap; }
+    .filter-bar select, .filter-bar input {
+        border: 2px solid #e8e8e8; border-radius: 10px; padding: 0.45rem 0.8rem;
+        font-size: 0.85rem; min-width: 150px;
+    }
+    .filter-bar select:focus, .filter-bar input:focus { border-color: #006233; outline: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1>🏆 Bienvenue, {{ session.prenom }} !</h1>
+            <p>Réservez le meilleur terrain de football à Djibouti en quelques clics.<br>
+               Paiement sécurisé via <strong>Dmoney, Waafi ou CAC</strong>.</p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="num">{{ fields|length }}</div>
+                    <div class="label">Terrains disponibles</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num">3</div>
+                    <div class="label">Modes de paiement</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num">24/7</div>
+                    <div class="label">Réservation en ligne</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <label><i class="fas fa-filter me-1"></i> Filtrer :</label>
+    <select id="filterQuartier" onchange="filterFields()">
+        <option value="">Tous les quartiers</option>
+        {% set quartiers = [] %}
+        {% for f in fields %}{% if f.quartier not in quartiers %}{% set _ = quartiers.append(f.quartier) %}{% endif %}{% endfor %}
+        {% for q in quartiers %}
+        <option value="{{ q }}">{{ q }}</option>
+        {% endfor %}
+    </select>
+    <select id="filterSurface" onchange="filterFields()">
+        <option value="">Toutes les surfaces</option>
+        <option value="Gazon synthétique">Gazon synthétique</option>
+        <option value="Gazon naturel">Gazon naturel</option>
+        <option value="Béton lissé">Béton lissé</option>
+    </select>
+    <input type="number" id="filterMaxPrice" placeholder="Prix max (DJF/h)" onkeyup="filterFields()">
+    <button class="btn btn-sm btn-outline-secondary" onclick="resetFilter()">
+        <i class="fas fa-times"></i> Réinitialiser
+    </button>
+</div>
+
+<h2 class="section-title">Terrains <span>disponibles</span></h2>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="fieldsGrid">
+    {% for field in fields %}
+    {% set emojis = ['🏟️','⚽','🌿','🏆','🌙','⭐'] %}
+    <div class="col field-item"
+         data-quartier="{{ field.quartier }}"
+         data-surface="{{ field.surface }}"
+         data-price="{{ field.prix_heure }}">
+        <div class="field-card">
+            <div class="field-card-img">
+                <span class="field-emoji">{{ emojis[loop.index0 % 6] }}</span>
+                <span class="field-badge">{{ field.quartier }}</span>
+            </div>
+            <div class="field-card-body d-flex flex-column">
+                <div class="field-name">{{ field.nom }}</div>
+                <div class="field-location">
+                    <i class="fas fa-map-marker-alt me-1 text-success"></i>{{ field.adresse }}
+                </div>
+                <div class="field-desc">{{ field.description }}</div>
+                <div class="field-features">
+                    <span class="feat-badge"><i class="fas fa-futbol me-1"></i>{{ field.surface }}</span>
+                    {% if field.eclairage %}
+                    <span class="feat-badge"><i class="fas fa-lightbulb me-1"></i>Éclairage</span>
+                    {% endif %}
+                    {% if field.vestiaires %}
+                    <span class="feat-badge"><i class="fas fa-door-open me-1"></i>Vestiaires</span>
+                    {% endif %}
+                    <span class="feat-badge"><i class="fas fa-users me-1"></i>{{ field.capacite }} joueurs</span>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <div class="price-amount">{{ "{:,.0f}".format(field.prix_heure) }} DJF</div>
+                        <span class="price-unit">par heure</span>
+                    </div>
+                    <a href="{{ url_for('book', field_id=field.id) }}" class="btn-book">
+                        <i class="fas fa-calendar-plus me-1"></i> Réserver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Aucun terrain disponible pour le moment.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<div id="noResults" class="text-center py-5 d-none">
+    <i class="fas fa-filter fa-3x text-muted mb-3"></i>
+    <p class="text-muted">Aucun terrain ne correspond à vos critères.</p>
+    <button class="btn btn-outline-success" onclick="resetFilter()">Voir tous les terrains</button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterFields() {
+    const quartier = document.getElementById('filterQuartier').value.toLowerCase();
+    const surface = document.getElementById('filterSurface').value.toLowerCase();
+    const maxPrice = parseFloat(document.getElementById('filterMaxPrice').value) || Infinity;
+    const items = document.querySelectorAll('.field-item');
+    let visible = 0;
+    items.forEach(item => {
+        const q = item.dataset.quartier.toLowerCase();
+        const s = item.dataset.surface.toLowerCase();
+        const p = parseFloat(item.dataset.price);
+        const show = (!quartier || q.includes(quartier)) &&
+                     (!surface || s.includes(surface)) &&
+                     p <= maxPrice;
+        item.style.display = show ? '' : 'none';
+        if (show) visible++;
+    });
+    document.getElementById('noResults').classList.toggle('d-none', visible > 0);
+}
+
+function resetFilter() {
+    document.getElementById('filterQuartier').value = '';
+    document.getElementById('filterSurface').value = '';
+    document.getElementById('filterMaxPrice').value = '';
+    filterFields();
+}
+</script>
+{% endblock %}

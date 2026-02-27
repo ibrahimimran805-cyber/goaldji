@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Réservations{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header { background: linear-gradient(135deg, #004d28, #006233); border-radius: 20px; padding: 2rem; color: #fff; margin-bottom: 2rem; }
+    .page-header h2 { font-weight: 800; margin: 0; }
+    .booking-card { border: none; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,98,51,0.1); margin-bottom: 1rem; transition: 0.3s; }
+    .booking-card:hover { box-shadow: 0 8px 32px rgba(0,98,51,0.18); }
+    .booking-card .card-body { padding: 1.5rem; }
+    .status-badge { border-radius: 20px; font-size: 0.75rem; font-weight: 700; padding: 5px 14px; }
+    .badge-confirmee { background: #e8f5e9; color: #2e7d32; }
+    .badge-annulee { background: #fce4ec; color: #c62828; }
+    .terrain-name { font-size: 1.1rem; font-weight: 700; color: #004d28; }
+    .detail-row { font-size: 0.85rem; color: #666; margin-bottom: 0.3rem; }
+    .detail-row i { width: 18px; color: #006233; }
+    .pay-badge { border-radius: 20px; font-size: 0.72rem; font-weight: 700; padding: 3px 12px; color: #fff; }
+    .empty-state { text-align: center; padding: 4rem 2rem; }
+    .empty-state .icon { font-size: 5rem; opacity: 0.3; }
+    .btn-cancel { background: #fce4ec; color: #c62828; border: none; border-radius: 10px; font-weight: 600; font-size: 0.82rem; padding: 0.4rem 0.9rem; transition: 0.2s; }
+    .btn-cancel:hover { background: #c62828; color: #fff; }
+    .amount { font-size: 1.2rem; font-weight: 800; color: #006233; }
+    .ref-code { font-family: monospace; font-size: 0.75rem; background: #f5f5f5; padding: 2px 8px; border-radius: 6px; color: #555; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2><i class="fas fa-calendar-check me-2"></i>Mes Réservations</h2>
+            <p class="mb-0 mt-1" style="opacity:0.8;">Gérez toutes vos réservations de terrains</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('home') }}" class="btn btn-outline-light">
+                <i class="fas fa-plus me-1"></i> Nouvelle réservation
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if bookings %}
+    <div class="row g-3 mb-4">
+        {% set confirmed = bookings | selectattr('statut', 'equalto', 'confirmee') | list %}
+        {% set cancelled = bookings | selectattr('statut', 'equalto', 'annulee') | list %}
+        <div class="col-sm-4">
+            <div class="card text-center border-0 shadow-sm" style="border-radius:16px;">
+                <div class="card-body">
+                    <div style="font-size:2rem; font-weight:800; color:#006233;">{{ bookings|length }}</div>
+                    <div class="text-muted small">Total réservations</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card text-center border-0 shadow-sm" style="border-radius:16px;">
+                <div class="card-body">
+                    <div style="font-size:2rem; font-weight:800; color:#2e7d32;">{{ confirmed|length }}</div>
+                    <div class="text-muted small">Confirmées</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card text-center border-0 shadow-sm" style="border-radius:16px;">
+                <div class="card-body">
+                    <div style="font-size:2rem; font-weight:800; color:#c62828;">{{ cancelled|length }}</div>
+                    <div class="text-muted small">Annulées</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% for booking in bookings %}
+    <div class="card booking-card">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-5">
+                    <div class="terrain-name mb-1">⚽ {{ booking.terrain_nom }}</div>
+                    <div class="detail-row"><i class="fas fa-map-marker-alt"></i> {{ booking.adresse }}, {{ booking.quartier }}</div>
+                    <div class="detail-row"><i class="fas fa-calendar"></i> {{ booking.date_reservation }}</div>
+                    <div class="detail-row"><i class="fas fa-clock"></i> {{ booking.heure_debut }} - {{ booking.heure_fin }} ({{ booking.duree_heures|int }}h)</div>
+                    {% if booking.notes %}
+                    <div class="detail-row"><i class="fas fa-comment"></i> {{ booking.notes }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3 mt-2 mt-md-0">
+                    <div class="amount mb-1">{{ "{:,.0f}".format(booking.montant_total) }} DJF</div>
+                    {% if booking.methode_paiement %}
+                    <span class="pay-badge"
+                        style="background: {% if booking.methode_paiement == 'Dmoney' %}#1a4fb5{% elif booking.methode_paiement == 'Waafi' %}#c0392b{% else %}#7d3c98{% endif %}">
+                        {{ booking.methode_paiement }}
+                    </span>
+                    {% endif %}
+                    {% if booking.reference_transaction %}
+                    <div class="mt-1"><span class="ref-code">{{ booking.reference_transaction }}</span></div>
+                    {% endif %}
+                </div>
+                <div class="col-md-2 mt-2 mt-md-0 text-center">
+                    <span class="status-badge badge-{{ booking.statut }}">
+                        {% if booking.statut == 'confirmee' %}✅ Confirmée{% else %}❌ Annulée{% endif %}
+                    </span>
+                    <div class="text-muted" style="font-size:0.72rem; margin-top:0.4rem;">
+                        Réservé le {{ booking.date_creation[:10] if booking.date_creation else '' }}
+                    </div>
+                </div>
+                <div class="col-md-2 mt-2 mt-md-0 text-center">
+                    {% if booking.statut == 'confirmee' %}
+                    <form method="POST" action="{{ url_for('cancel', booking_id=booking.id) }}"
+                          onsubmit="return confirm('Confirmer l\'annulation de cette réservation ?')">
+                        <button type="submit" class="btn-cancel">
+                            <i class="fas fa-times me-1"></i> Annuler
+                        </button>
+                    </form>
+                    {% else %}
+                    <span class="text-muted" style="font-size:0.8rem;">—</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+{% else %}
+    <div class="empty-state">
+        <div class="icon">📅</div>
+        <h4 class="text-muted mt-3">Aucune réservation</h4>
+        <p class="text-muted">Vous n'avez pas encore réservé de terrain.</p>
+        <a href="{{ url_for('home') }}" class="btn btn-success mt-2">
+            <i class="fas fa-search me-1"></i> Explorer les terrains
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
